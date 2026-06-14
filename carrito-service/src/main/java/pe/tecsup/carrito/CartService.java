@@ -4,35 +4,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CartService {
-
-    private static final double DISCOUNT_RATE = 0.10;
-    private static final double DISCOUNT_THRESHOLD = 100.0;
-
     private List<Product> products = new ArrayList<>();
 
-    public double getTotal() {
-        return products.stream()
-                .mapToDouble(Product::getPrice)
-                .sum();
+    public void addProduct(Product product) {
+        if (product == null)
+            throw new IllegalArgumentException("Product cannot be null");
+        if (product.getPrice() < 0)
+            throw new IllegalArgumentException("Price cannot be negative");
+        products.add(product);
     }
 
-    public void addProduct(Product product) {
-        if (product == null) {
-            throw new NullPointerException("No se puede agregar un producto nulo");
-        }
-        if (product.getPrice() < 0) {
-            throw new IllegalArgumentException(
-                    "El precio del producto no puede ser negativo: " + product.getPrice());
-        }
-        products.add(product);
+    public double getTotal() {
+        return products.stream().mapToDouble(Product::getPrice).sum();
     }
 
     public double getTotalWithDiscount() {
         double total = getTotal();
-        if (total > DISCOUNT_THRESHOLD) {
-            return total * (1 - DISCOUNT_RATE);
-        }
-        return total;
+        return total > 100 ? total * 0.9 : total;
     }
 
     public void removeProduct(Product product) {
